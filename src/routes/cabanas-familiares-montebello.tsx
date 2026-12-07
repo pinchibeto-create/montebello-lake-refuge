@@ -14,7 +14,7 @@ const config: SeoPageConfig = {
   sections: [
     {
       title: "Cabañas pequeñas: hasta cinco personas",
-      text: "Las cabañas pequeñas están distribuidas en dos niveles. En planta baja cuentan con cama matrimonial, televisión y baño privado; en planta alta tienen una cama matrimonial y una individual, además de balcón con vista al lago.",
+      text: "Las cabañas pequeñas están distribuidas en dos niveles. En planta baja cuentan con cama matrimonial y baño privado; en planta alta tienen una cama matrimonial y una individual, además de balcón con vista al lago.",
       bullets: [
         "Hasta 5 personas",
         "Dos niveles",
@@ -28,7 +28,7 @@ const config: SeoPageConfig = {
       bullets: [
         "Hasta 8 personas",
         "Tres espacios para dormir",
-        "Sala con sofás",
+        "Sala con un sofá y una mesa con sillas",
         "Terraza techada",
       ],
     },
