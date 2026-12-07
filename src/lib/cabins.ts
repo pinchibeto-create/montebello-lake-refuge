@@ -28,8 +28,8 @@ export const cabins: Cabin[] = [
     priceFrom: "$750",
     novemberPrice: "$750",
     intro:
-      "Cabañas acogedoras de dos niveles situadas frente al lago. En la planta baja hay una cama matrimonial, televisión y baño privado; arriba, una cama matrimonial y una individual con salida directa al balcón y vista a la laguna.",
-    features: ["Hasta 5 personas", "Dos niveles", "2 camas matrimoniales y 1 individual", "Balcón con vista al lago", "Baño privado", "Televisión"],
+      "Cabañas acogedoras de dos niveles situadas frente al lago. En la planta baja hay una cama matrimonial y baño privado; arriba, una cama matrimonial y una individual con salida directa al balcón y vista a la laguna.",
+    features: ["Hasta 5 personas", "Dos niveles", "2 camas matrimoniales y 1 individual", "Balcón con vista al lago", "Baño privado"],
     hero: smallCabinPhotos[0]!,
     gallery: smallCabinPhotos.slice(1),
   },
@@ -54,8 +54,8 @@ export const cabins: Cabin[] = [
     priceFrom: "$1,200",
     novemberPrice: "$1,500",
     intro:
-      "La opción más cómoda para grupos grandes. Arriba tiene una habitación amplia con dos camas matrimoniales; abajo, dos habitaciones con una cama matrimonial cada una, conectadas por una pequeña sala de estar. Es privada, está rodeada de vegetación y tiene terraza techada y balcón con vista indirecta a la laguna.",
-    features: ["3 habitaciones", "4 camas matrimoniales", "Sala con dos sofás", "Televisión", "Cafetera y microondas", "Terraza techada", "Balcón superior", "Vista indirecta a la laguna"],
+      "La opción más cómoda para grupos grandes. Arriba tiene una habitación amplia con dos camas matrimoniales; abajo, dos habitaciones con una cama matrimonial cada una, conectadas por una pequeña sala de estar con un sofá y una mesa con sillas. Es privada, está rodeada de vegetación y tiene terraza techada y balcón con vista indirecta a la laguna.",
+    features: ["3 habitaciones", "4 camas matrimoniales", "Sala con un sofá", "Mesa con sillas", "Terraza techada", "Balcón superior", "Vista indirecta a la laguna"],
     hero: largeCabinPhotos[0]!,
     gallery: largeCabinPhotos.slice(1),
   },
