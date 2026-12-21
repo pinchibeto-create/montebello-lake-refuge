@@ -1,0 +1,115 @@
+<!doctype html><html lang="es-MX"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Panel de agencias · Cinco Lagos</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6ef;color:#142f1f;font:15px system-ui}header{background:#142f1f;color:white}main,header div{max-width:1170px;margin:auto;padding:24px}header div,.bar,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header div,.bar,footer{justify-content:space-between}header strong{letter-spacing:3px}small,header span{font-size:12px;letter-spacing:1px}h1{font:normal clamp(30px,4vw,44px) Georgia;margin:16px 0 6px}p{margin:0 0 22px}button,input{font:inherit;background:white;color:inherit;border:1px solid #cad5cd;padding:10px;border-radius:10px;min-height:44px;cursor:pointer}button:last-child{background:#184b39;color:white}button:disabled{opacity:.4}button:hover{box-shadow:0 0 0 2px #8fbfae}.grid{overflow:auto;background:white;border-radius:18px;border:1px solid #dae2db;margin:14px 0}table{width:100%;border-spacing:5px;text-align:center;font-variant-numeric:tabular-nums}th,td{min-width:105px;padding:16px 5px;border-radius:9px}th:first-child{position:sticky;left:0;background:white;text-align:left;padding-left:12px;min-width:125px}thead th{background:#f3f5f2;font-weight:500}b{display:block;font-size:17px}td{font-weight:650;background:#dcf3e7;color:#11543d}.busy{background:#f9d6d4;color:#992420}.unknown{background:#eee;color:#444}footer{font-size:13px}i{display:inline-block;width:12px;height:12px;border-radius:4px;background:#abdfc6;margin-right:5px}i.busy{background:#e68884}#status{margin-top:20px;font-size:14px} @media(max-width:650px){main,header div{padding:15px}nav{gap:5px}button,input{padding:8px;font-size:14px}th,td{min-width:88px;font-size:14px}th:first-child{min-width:103px;padding-left:5px}}
+
+td:has(button){padding:0}td button:last-child{background:transparent;color:inherit;font-weight:700;border:none;width:100%;min-height:58px}
+td.selected button:last-child{background:#154936;color:white}
+section{background:white;padding:20px;border-radius:18px;margin:18px 0}
+.fields{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr))}
+label{font-size:13px;font-weight:bold}label input,select{display:block;margin-top:6px;width:100%;min-width:0}
+select{background:white;color:inherit;font:15px system-ui;border:1px solid #cad5cd;padding:10px;border-radius:10px;height:44px}
+#quote{margin:18px 0;white-space:pre-line;line-height:1.6}
+a{background:#116841;color:white;padding:14px 18px;border-radius:10px;text-decoration:none;font-weight:bold;display:inline-block}a[hidden]{display:none}
+section p{font-size:13px;margin:12px 0 0}
+</style>
+<header><div><strong>CINCO LAGOS</strong><span>MONTEBELLO · CHIAPAS</span></div></header>
+<main><div style="padding:12px;background:#ffe7ad;border-radius:10px">Demostración · Cabañas, precios y disponibilidad de ejemplo</div><h1>Panel de agencias</h1><p>Toca un precio para elegir la cabaña y la llegada. Ajusta la salida debajo del calendario.</p>
+<div class="bar"><nav><button id="prev" aria-label="Semana anterior">←</button><input id="date" type="date" aria-label="Primera noche"><button id="next" aria-label="Semana siguiente">→</button><button id="today">Hoy</button></nav><button id="refresh">Actualizar</button></div>
+<div id="status" role="status"></div><div class="grid" tabindex="0"><table aria-label="Disponibilidad semanal"></table></div>
+<footer><span><i></i>Disponible con tarifa</span><span><i class="busy"></i>Sin disponibilidad</span><span>Tarifas por noche en MXN</span></footer>
+<section id="request"><h2 style="margin-top:0">Solicitar reservación</h2>
+<div class="fields">
+<label>Cabaña<select id="cabin"><option value="">Elige una cabaña</option></select></label>
+<label>Llegada<input type="date" id="arrival"></label>
+<label>Salida<input type="date" id="departure"></label>
+<label>Huéspedes<input type="number" min="1" step="1" value="2" id="guests"></label>
+<label>Agencia (opcional)<input id="agency" maxlength="70" placeholder="Nombre de la agencia"></label>
+</div>
+<div id="quote" role="status"></div>
+<a id="send" hidden target="_blank" rel="noopener noreferrer">Solicitar por WhatsApp ↗</a>
+<p>Se abrirá el WhatsApp real de Cinco Lagos con un borrador de prueba. Revisa el mensaje antes de enviarlo. La reserva requiere confirmación del alojamiento.</p>
+</section></main>
+<script>
+function readWeek(start){
+ return ['Pequeña 1','Pequeña 2','Pequeña 3','Cristal','Grande','Mayor'].flatMap((cabin,k)=>Array.from({length:7},(_,i)=>{
+ const night=shift(start,i), day=new Date(night).getUTCDay();
+ return {night,cabin,available:(Date.parse(night)/86400000+k*3)%5>0,price:[750,750,750,1200,1500,1900][k]+([5,6].includes(day)?200:0)}
+ }))
+}
+const el=id=>document.getElementById(id), date=el('date'), table=document.querySelector('table'), zone='America/Mexico_City';
+const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:zone});
+const shift=(s,n)=>new Date(Date.parse(s)+86400000*n).toISOString().slice(0,10);
+const money=new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',minimumFractionDigits:0});
+let seq=0;
+function cell(row,tag,label,cls=''){
+ const c=document.createElement(tag);c.textContent=label;c.className=cls;row.append(c);return c
+}
+async function show(start){
+ const id=++seq;table.replaceChildren();date.min=today();
+ if(!start||start<date.min||start>'9999-12-24'){el('status').textContent='Elige una fecha válida a partir de hoy.';return}
+ date.value=start;el('prev').disabled=start===date.min;
+ el('status').textContent='Consultando disponibilidad…';
+ try{
+ const days=Array.from({length:7},(_,i)=>shift(start,i));
+ const data=await readWeek(start);
+ if(id!==seq)return;
+ if(!Array.isArray(data)||!data.length)throw Error();
+ const names=[...new Set(data.map(x=>x.cabin))];
+ if(cabin.options.length===1)for(const name of names)cabin.add(new Option(name,name));
+ const head=table.createTHead().insertRow();cell(head,'th','Cabaña');
+ for(const d of days){
+ const dt=new Date(d);const th=cell(head,'th',dt.toLocaleDateString('es-MX',{weekday:'short',timeZone:'UTC'}));
+ cell(th,'b',dt.toLocaleDateString('es-MX',{day:'numeric',month:'short',timeZone:'UTC'}))}
+ const body=table.createTBody();
+ for(const name of names){
+ const row=body.insertRow();cell(row,'th',name);
+ for(const d of days){
+ const item=data.find(x=>x.cabin===name&&x.night===d);
+ if(item?.available===false)cell(row,'td','Ocupada','busy');
+ else if(item?.available===true&&Number(item.price)>0){
+ const td=cell(row,'td','');const btn=cell(td,'button',money.format(item.price));
+ btn.dataset.day=d;btn.dataset.name=name;
+ btn.setAttribute('aria-label',name+' '+fmt(d)+' '+btn.textContent);
+ btn.onclick=()=>{cabin.value=name;arrival.value=d;departure.value=shift(d,1);update();el('request').scrollIntoView({block:'nearest'})}
+ }
+ else cell(row,'td','Sin tarifa','unknown')
+ }}
+ document.querySelector('.grid').scrollLeft=0;update();
+ el('status').textContent='Consulta del '+new Date(start).getUTCFullYear()+' · Actualizado a las '+new Date().toLocaleTimeString('es-MX',{timeZone:zone})+' (Chiapas)';
+ }catch{if(id===seq){table.replaceChildren();el('status').textContent='No se pudo consultar la disponibilidad. Pulsa Actualizar para reintentar.'}}
+}
+el('prev').onclick=()=>show(date.value&&shift(date.value,-7)>today()?shift(date.value,-7):today());
+el('next').onclick=()=>show(shift(date.value||today(),7));
+el('today').onclick=()=>show(today());date.onchange=el('refresh').onclick=()=>show(date.value);
+
+const cabin=el('cabin'),arrival=el('arrival'),departure=el('departure'),guests=el('guests'),send=el('send'),quote=el('quote');
+const fmt=d=>new Date(d).toLocaleDateString('es-MX',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
+const capacities={'Pequeña 1':5,'Pequeña 2':5,'Pequeña 3':5,Cristal:2,Grande:8,Mayor:8};
+function update(){
+ send.hidden=true;send.removeAttribute('href');
+ const a=arrival.value,z=departure.value,c=cabin.value,g=Number(guests.value);
+ arrival.min=today();departure.min=shift(a||today(),1);
+ for(const b of table.querySelectorAll('button')){
+ const active=b.dataset.name===c&&b.dataset.day>=a&&b.dataset.day<z;
+ b.parentElement.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active))}
+ if(!c)return quote.textContent='Elige una tarifa verde para comenzar.';
+ if(!a||!z||a<today()||z<=a||z>'9999-12-31')return quote.textContent='Elige una llegada desde hoy y una salida posterior.';
+ if(!Number.isInteger(g)||g<1||g>capacities[c])return quote.textContent='Capacidad de esta cabaña: hasta '+capacities[c]+' personas. Ajusta los huéspedes o elige otra cabaña.';
+ const nights=(Date.parse(z)-Date.parse(a))/86400000;
+ let total=0;
+ for(let i=0;i<nights;i++){
+ const d=shift(a,i),r=readWeek(d).find(x=>x.cabin===c&&x.night===d);
+ if(!r?.available||!(r.price>0))return quote.textContent='No disponible el '+fmt(d)+'. Cambia las fechas o la cabaña.';
+ total+=r.price
+ }
+ const agency=el('agency').value.trim();
+ const details=['Cabaña: '+c,'Llegada: '+fmt(a),'Salida: '+fmt(z),'Noches: '+nights,'Huéspedes: '+g,'Total de ejemplo: '+money.format(total)+' MXN'].join('\n');
+ quote.textContent=details;
+ const message=['PRUEBA DEL PANEL · Datos ficticios, no registrar reserva.','Hola, Cinco Lagos. Quisiera solicitar una reservación.',agency?'Agencia: '+agency:'',details,'¿Podrían confirmar disponibilidad, tarifa final y anticipo requerido?'].filter(Boolean).join('\n');
+ send.href='https://wa.me/525638844112?text='+encodeURIComponent(message);send.hidden=false
+}
+arrival.value=today();departure.value=shift(today(),1);
+arrival.onchange=()=>{if(arrival.value){if(departure.value<=arrival.value)departure.value=shift(arrival.value,1);show(arrival.value)}update()};
+for(const field of [cabin,departure,guests,el('agency'),arrival])field.oninput=update;
+update();show(today());
+</script></html>
