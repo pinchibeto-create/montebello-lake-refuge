@@ -13,7 +13,7 @@ a{background:#116841;color:white;padding:14px 18px;border-radius:10px;text-decor
 section p{font-size:13px;margin:12px 0 0}
 </style>
 <header><div><strong>CINCO LAGOS</strong><span>MONTEBELLO · CHIAPAS</span></div></header>
-<main><div style="padding:12px;background:#ffe7ad;border-radius:10px">Demostración · Cabañas, precios y disponibilidad de ejemplo</div><h1>Panel de agencias</h1><p>Toca un precio para elegir la cabaña y la llegada. Ajusta la salida debajo del calendario.</p>
+<main><h1>Panel de agencias</h1><p>Toca un precio para elegir la cabaña y la llegada. Ajusta la salida debajo del calendario.</p>
 <div class="bar"><nav><button id="prev" aria-label="Semana anterior">←</button><input id="date" type="date" aria-label="Primera noche"><button id="next" aria-label="Semana siguiente">→</button><button id="today">Hoy</button></nav><button id="refresh">Actualizar</button></div>
 <div id="status" role="status"></div><div class="grid" tabindex="0"><table aria-label="Disponibilidad semanal"></table></div>
 <footer><span><i></i>Disponible con tarifa</span><span><i class="busy"></i>Sin disponibilidad</span><span>Tarifas por noche en MXN</span></footer>
@@ -27,14 +27,16 @@ section p{font-size:13px;margin:12px 0 0}
 </div>
 <div id="quote" role="status"></div>
 <a id="send" hidden target="_blank" rel="noopener noreferrer">Solicitar por WhatsApp ↗</a>
-<p>Se abrirá el WhatsApp real de Cinco Lagos con un borrador de prueba. Revisa el mensaje antes de enviarlo. La reserva requiere confirmación del alojamiento.</p>
+<p>Se abrirá WhatsApp con tu solicitud para Cinco Lagos. Revisa el mensaje antes de enviarlo. La reserva requiere confirmación del alojamiento.</p>
 </section></main>
 <script>
-function readWeek(start){
- return ['Pequeña 1','Pequeña 2','Pequeña 3','Cristal','Grande','Mayor'].flatMap((cabin,k)=>Array.from({length:7},(_,i)=>{
- const night=shift(start,i), day=new Date(night).getUTCDay();
- return {night,cabin,available:(Date.parse(night)/86400000+k*3)%5>0,price:[750,750,750,1200,1500,1900][k]+([5,6].includes(day)?200:0)}
- }))
+async function readWeek(start){
+ const response=await fetch('https://jybfyuaxcewbecmbaibu.supabase.co/rest/v1/rpc/cinco_lagos_agency_week',{
+ method:'POST',headers:{apikey:'sb_publishable_Lc90p_iA0gGGQKHW6PvADA_SvoEa975','Content-Type':'application/json'},body:JSON.stringify({p_start:start}),cache:'no-store',signal:AbortSignal.timeout(15000)});
+ if(!response.ok)throw Error();
+ const rows=await response.json();
+ if(!Array.isArray(rows)||!rows.length)throw Error();
+ return rows
 }
 const el=id=>document.getElementById(id), date=el('date'), table=document.querySelector('table'), zone='America/Mexico_City';
 const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:zone});
@@ -45,7 +47,7 @@ function cell(row,tag,label,cls=''){
  const c=document.createElement(tag);c.textContent=label;c.className=cls;row.append(c);return c
 }
 async function show(start){
- const id=++seq;table.replaceChildren();date.min=today();
+ const id=++seq;++revision;send.hidden=true;send.removeAttribute('href');quote.textContent='';table.replaceChildren();date.min=today();
  if(!start||start<date.min||start>'9999-12-24'){el('status').textContent='Elige una fecha válida a partir de hoy.';return}
  date.value=start;el('prev').disabled=start===date.min;
  el('status').textContent='Consultando disponibilidad…';
@@ -55,7 +57,9 @@ async function show(start){
  if(id!==seq)return;
  if(!Array.isArray(data)||!data.length)throw Error();
  const names=[...new Set(data.map(x=>x.cabin))];
- if(cabin.options.length===1)for(const name of names)cabin.add(new Option(name,name));
+ const last=cabin.value;cabin.options.length=1;
+ for(const name of names){capacities[name]=data.find(x=>x.cabin===name).capacity;cabin.add(new Option(name,name))}
+ if(names.includes(last))cabin.value=last;
  const head=table.createTHead().insertRow();cell(head,'th','Cabaña');
  for(const d of days){
  const dt=new Date(d);const th=cell(head,'th',dt.toLocaleDateString('es-MX',{weekday:'short',timeZone:'UTC'}));
@@ -84,8 +88,9 @@ el('today').onclick=()=>show(today());date.onchange=el('refresh').onclick=()=>sh
 
 const cabin=el('cabin'),arrival=el('arrival'),departure=el('departure'),guests=el('guests'),send=el('send'),quote=el('quote');
 const fmt=d=>new Date(d).toLocaleDateString('es-MX',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
-const capacities={'Pequeña 1':5,'Pequeña 2':5,'Pequeña 3':5,Cristal:2,Grande:8,Mayor:8};
-function update(){
+const capacities=Object.create(null);let revision=0;
+async function update(){
+ const token=++revision;
  send.hidden=true;send.removeAttribute('href');
  const a=arrival.value,z=departure.value,c=cabin.value,g=Number(guests.value);
  arrival.min=today();departure.min=shift(a||today(),1);
@@ -96,20 +101,27 @@ function update(){
  if(!a||!z||a<today()||z<=a||z>'9999-12-31')return quote.textContent='Elige una llegada desde hoy y una salida posterior.';
  if(!Number.isInteger(g)||g<1||g>capacities[c])return quote.textContent='Capacidad de esta cabaña: hasta '+capacities[c]+' personas. Ajusta los huéspedes o elige otra cabaña.';
  const nights=(Date.parse(z)-Date.parse(a))/86400000;
- let total=0;
+ let total=0,week;
+ quote.textContent='Verificando las noches seleccionadas…';
+ try{
  for(let i=0;i<nights;i++){
- const d=shift(a,i),r=readWeek(d).find(x=>x.cabin===c&&x.night===d);
+ const d=shift(a,i);
+ if(i%7===0){week=await readWeek(d);if(token!==revision)return}
+ const r=week.find(x=>x.cabin===c&&x.night===d);
  if(!r?.available||!(r.price>0))return quote.textContent='No disponible el '+fmt(d)+'. Cambia las fechas o la cabaña.';
  total+=r.price
  }
+  }catch{if(token===revision)quote.textContent='No se pudo verificar la estancia. Pulsa Actualizar.';return}
  const agency=el('agency').value.trim();
- const details=['Cabaña: '+c,'Llegada: '+fmt(a),'Salida: '+fmt(z),'Noches: '+nights,'Huéspedes: '+g,'Total de ejemplo: '+money.format(total)+' MXN'].join('\n');
+ const details=['Cabaña: '+c,'Llegada: '+fmt(a),'Salida: '+fmt(z),'Noches: '+nights,'Huéspedes: '+g,'Total estimado: '+money.format(total)+' MXN'].join('\n');
  quote.textContent=details;
- const message=['PRUEBA DEL PANEL · Datos ficticios, no registrar reserva.','Hola, Cinco Lagos. Quisiera solicitar una reservación.',agency?'Agencia: '+agency:'',details,'¿Podrían confirmar disponibilidad, tarifa final y anticipo requerido?'].filter(Boolean).join('\n');
+ const message=['Hola, Cinco Lagos. Quisiera solicitar una reservación.',agency?'Agencia: '+agency:'',details,'¿Podrían confirmar disponibilidad, tarifa final y anticipo requerido?'].filter(Boolean).join('\n');
  send.href='https://wa.me/525638844112?text='+encodeURIComponent(message);send.hidden=false
 }
 arrival.value=today();departure.value=shift(today(),1);
 arrival.onchange=()=>{if(arrival.value){if(departure.value<=arrival.value)departure.value=shift(arrival.value,1);show(arrival.value)}update()};
-for(const field of [cabin,departure,guests,el('agency'),arrival])field.oninput=update;
+for(const field of [cabin,departure,guests,arrival])field.oninput=update;
+let timer;
+el('agency').oninput=()=>{send.hidden=true;++revision;clearTimeout(timer);timer=setTimeout(update,300)};
 update();show(today());
 </script></html>
