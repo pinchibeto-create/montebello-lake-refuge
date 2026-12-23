@@ -11,20 +11,49 @@ select{background:white;color:inherit;font:15px system-ui;border:1px solid #cad5
 #quote{margin:18px 0;white-space:pre-line;line-height:1.6}
 a{background:#116841;color:white;padding:14px 18px;border-radius:10px;text-decoration:none;font-weight:bold;display:inline-block}a[hidden]{display:none}
 section p{font-size:13px;margin:12px 0 0}
+
+.range-field{grid-column:span 2;min-width:0}.range-field>span{display:block;font-size:13px;font-weight:bold}
+#rangeToggle{margin-top:6px;width:100%;text-align:left;background:white;color:#142f1f;font-weight:650;display:flex;gap:8px;align-items:center;justify-content:space-between}
+#rangeToggle:hover{box-shadow:0 0 0 2px #8fbfae}
+#datePicker{max-width:390px;margin:14px auto 0;padding:13px;border:1px solid #cad5cd;border-radius:14px;background:#fafcf8}
+#datePicker[hidden]{display:none}
+.range-head,.range-month-nav,.range-summary{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.range-head strong{font-size:14px}.range-head p{margin:3px 0 0;color:#4c6959;font-size:12px}
+.range-month-nav{margin-top:12px}.range-month-nav strong{text-transform:capitalize;font-size:15px}
+#datePicker button{min-height:36px;padding:7px;border-radius:7px;box-shadow:none}
+#datePicker .range-nav,#datePicker .range-clear{background:#fff;color:#14543b;border:1px solid #cad5cd;font-weight:650}
+.range-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:10px;text-align:center}
+.range-weekday{font-size:11px;padding:4px;color:#547062;font-weight:700}
+#datePicker .range-day{background:#fff;color:#142f1f;border:1px solid #e1e8e1;font-weight:600;aspect-ratio:1;min-height:36px;min-width:0;padding:0;font-size:14px}
+#datePicker .range-day:hover:not(:disabled){background:#ddf4e6;box-shadow:0 0 0 1px #84bca3}
+#datePicker .range-day.in-range{background:#dcf3e7;color:#11543d;border-color:#dcf3e7;border-radius:3px}
+#datePicker .range-day.endpoint{background:#154936;color:white;border-color:#154936;font-weight:800;box-shadow:none}
+#datePicker .range-day.endpoint:hover{background:#154936;color:white}
+#datePicker .range-day:disabled{background:#f1f3ef;color:#829187;border-color:transparent;opacity:.65;cursor:default}
+#datePicker .range-day:focus-visible,#rangeToggle:focus-visible{outline:2px solid #25976e;outline-offset:2px}
+#datePicker .range-summary{margin-top:12px;padding-top:10px;border-top:1px solid #e0e7df;font-size:12px;color:#4f6a5b}.range-summary b{font-size:13px;color:#142f1f}
+#datePicker #rangeHint{margin:9px 0 0;color:#285c47;font-size:12px}
+@media(max-width:650px){.range-field{grid-column:1/-1}#datePicker{max-width:100%;padding:10px}.range-calendar{gap:2px}#datePicker .range-day{min-height:32px;font-size:13px}}
 </style>
 <header><div><strong>CINCO LAGOS</strong><span>MONTEBELLO · CHIAPAS</span></div></header>
-<main><h1>Panel de agencias</h1><p>Toca un precio para elegir la cabaña y la llegada. Ajusta la salida debajo del calendario.</p>
+<main><h1>Panel de agencias</h1><p>Toca un precio para elegir la cabaña y la llegada; después toca la salida en el selector de fechas.</p>
 <div class="bar"><nav><button id="prev" aria-label="Semana anterior">←</button><input id="date" type="date" aria-label="Primera noche"><button id="next" aria-label="Semana siguiente">→</button><button id="today">Hoy</button></nav><button id="refresh">Actualizar</button></div>
 <div id="status" role="status"></div><div class="grid" tabindex="0"><table aria-label="Disponibilidad semanal"></table></div>
 <footer><span><i></i>Disponible con tarifa</span><span><i class="busy"></i>Sin disponibilidad</span><span>Tarifas por noche en MXN</span></footer>
 <section id="request"><h2 style="margin-top:0">Solicitar reservación</h2>
 <div class="fields">
 <label>Cabaña<select id="cabin"><option value="">Elige una cabaña</option></select></label>
-<label>Llegada<input type="date" id="arrival"></label>
-<label>Salida<input type="date" id="departure"></label>
+<div class="range-field"><span id="rangeLabel">Elige tus fechas</span><button type="button" id="rangeToggle" aria-labelledby="rangeLabel rangeValue" aria-expanded="false" aria-controls="datePicker"><span id="rangeValue">Llegada y salida</span><span aria-hidden="true">▾</span></button><input type="hidden" id="arrival"><input type="hidden" id="departure"></div>
 <label>Huéspedes<input type="number" min="1" step="1" value="2" id="guests"></label>
 <label>Nombre de quien solicita<input id="requester" maxlength="100" autocomplete="name" placeholder="Tu nombre" required></label>
 <label>Agencia (opcional)<input id="agency" maxlength="70" autocomplete="organization" placeholder="Nombre de la agencia"></label>
+</div>
+<div id="datePicker" hidden>
+<div class="range-head"><div><strong id="rangeTitle">Selecciona tu llegada</strong><p>Primer toque: entrada · Segundo toque: salida</p></div><button class="range-clear" type="button" id="rangeClear">Limpiar</button></div>
+<div class="range-month-nav"><button class="range-nav" type="button" id="rangePrev" aria-label="Mes anterior">←</button><strong id="rangeMonth" aria-live="polite"></strong><button class="range-nav" type="button" id="rangeNext" aria-label="Mes siguiente">→</button></div>
+<div id="rangeCalendar" class="range-calendar" role="group" aria-label="Calendario de estancia"></div>
+<div class="range-summary"><div>Llegada<b id="rangeStart">—</b></div><div>Salida<b id="rangeEnd">—</b></div></div>
+<p id="rangeHint" role="status"></p>
 </div>
 <div id="quote" role="status"></div>
 <a id="send" hidden target="_blank" rel="noopener noreferrer">Solicitar por WhatsApp ↗</a>
@@ -75,7 +104,7 @@ async function show(start){
  const td=cell(row,'td','');const btn=cell(td,'button',money.format(item.price));
  btn.dataset.day=d;btn.dataset.name=name;
  btn.setAttribute('aria-label',name+' '+fmt(d)+' '+btn.textContent);
- btn.onclick=()=>{cabin.value=name;arrival.value=d;departure.value=shift(d,1);update();el('request').scrollIntoView({block:'nearest'})}
+ btn.onclick=()=>{cabin.value=name;beginStay(d);el('request').scrollIntoView({block:'nearest'})}
  }
  else cell(row,'td','Sin tarifa','unknown')
  }}
@@ -90,16 +119,75 @@ el('today').onclick=()=>show(today());date.onchange=el('refresh').onclick=()=>sh
 const cabin=el('cabin'),arrival=el('arrival'),departure=el('departure'),guests=el('guests'),send=el('send'),quote=el('quote');
 const fmt=d=>new Date(d).toLocaleDateString('es-MX',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
 const capacities=Object.create(null);let revision=0,verified=null;
+const picker=el('datePicker'),rangeToggle=el('rangeToggle'),rangeCalendar=el('rangeCalendar');
+let rangeMonth=today().slice(0,7),rangeHint='';
+function displayRange(){
+ const a=arrival.value,z=departure.value;
+ el('rangeValue').textContent=a&&z?fmt(a)+' — '+fmt(z)+' · '+((Date.parse(z)-Date.parse(a))/86400000)+(((Date.parse(z)-Date.parse(a))/86400000)===1?' noche':' noches'):a?fmt(a)+' — Elige salida':'Llegada y salida';
+ el('rangeStart').textContent=a?fmt(a):'—';el('rangeEnd').textContent=z?fmt(z):'—';
+ el('rangeTitle').textContent=a&&!z?'Selecciona tu salida':'Selecciona tu llegada';
+ el('rangeHint').textContent=rangeHint
+}
+function openRange(open){
+ if(open){rangeMonth=(arrival.value||today()).slice(0,7);rangeHint='';renderRange()}
+ picker.hidden=!open;rangeToggle.setAttribute('aria-expanded',String(open));displayRange()
+}
+function stepMonth(amount){
+ const d=new Date(rangeMonth+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+amount);
+ return d.toISOString().slice(0,7)
+}
+function renderRange(){
+ const a=arrival.value,z=departure.value,first=new Date(rangeMonth+'-01T00:00:00Z'),next=new Date(first);
+ next.setUTCMonth(next.getUTCMonth()+1);
+ el('rangeMonth').textContent=first.toLocaleDateString('es-MX',{month:'long',year:'numeric',timeZone:'UTC'});
+ el('rangePrev').disabled=rangeMonth<=today().slice(0,7);
+ rangeCalendar.replaceChildren();
+ for(const label of ['Lu','Ma','Mi','Ju','Vi','Sá','Do']){const span=document.createElement('span');span.className='range-weekday';span.textContent=label;rangeCalendar.append(span)}
+ const blanks=(first.getUTCDay()+6)%7;
+ for(let i=0;i<blanks;i++){const span=document.createElement('span');span.setAttribute('aria-hidden','true');rangeCalendar.append(span)}
+ const days=Math.round((next-first)/86400000);
+ for(let i=0;i<days;i++){
+ const d=shift(rangeMonth+'-01',i),btn=document.createElement('button');
+ btn.type='button';btn.className='range-day';btn.textContent=String(i+1);
+ btn.disabled=d<today()||d>'9999-12-24';
+ const endpoint=d===a||d===z,inside=a&&z&&d>a&&d<z;
+ if(endpoint)btn.classList.add('endpoint');if(inside)btn.classList.add('in-range');
+ btn.setAttribute('aria-label',fmt(d)+(d===a?', llegada':d===z?', salida':''));
+ btn.setAttribute('aria-pressed',String(Boolean(endpoint||inside)));
+ btn.onclick=()=>pickStayDay(d);rangeCalendar.append(btn)
+ }
+ displayRange()
+}
+function beginStay(day){
+ arrival.value=day;departure.value='';rangeHint='';
+ openRange(true);update()
+}
+function pickStayDay(day){
+ if(day<today()||day>'9999-12-24')return;
+ const start=arrival.value;
+ if(!start||departure.value||day<start){arrival.value=day;departure.value='';rangeHint='Ahora selecciona tu fecha de salida.';renderRange();update();return}
+ if(day===start){rangeHint='La salida debe ser posterior a la llegada.';displayRange();return}
+ if((Date.parse(day)-Date.parse(start))/86400000>31){rangeHint='Selecciona una salida dentro de los próximos 31 días.';displayRange();return}
+ departure.value=day;rangeHint='';renderRange();openRange(false);
+ if(date.value&&start>=date.value&&start<shift(date.value,7))update();else show(start);
+ rangeToggle.focus()
+}
+rangeToggle.onclick=()=>openRange(picker.hidden);
+el('rangePrev').onclick=()=>{if(rangeMonth>today().slice(0,7)){rangeMonth=stepMonth(-1);renderRange()}};
+el('rangeNext').onclick=()=>{if(rangeMonth<'9999-12'){rangeMonth=stepMonth(1);renderRange()}};
+el('rangeClear').onclick=()=>{arrival.value='';departure.value='';rangeMonth=today().slice(0,7);rangeHint='';renderRange();update()};
+picker.addEventListener('keydown',event=>{if(event.key==='Escape'){openRange(false);rangeToggle.focus()}});
+
 async function update(){
  const token=++revision;verified=null;
  send.hidden=true;send.removeAttribute('href');
  const a=arrival.value,z=departure.value,c=cabin.value,g=Number(guests.value);
  arrival.min=today();departure.min=shift(a||today(),1);
  for(const b of table.querySelectorAll('button')){
- const active=b.dataset.name===c&&b.dataset.day>=a&&b.dataset.day<z;
+ const active=b.dataset.name===c&&a&&b.dataset.day>=a&&(z?b.dataset.day<z:b.dataset.day===a);
  b.parentElement.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active))}
  if(!c)return quote.textContent='Elige una tarifa verde para comenzar.';
- if(!a||!z||a<today()||z<=a||z>'9999-12-31')return quote.textContent='Elige una llegada desde hoy y una salida posterior.';
+ if(!a||!z||a<today()||z<=a||z>'9999-12-24')return quote.textContent=a&&!z?'Ahora selecciona tu fecha de salida.':'Elige tus fechas: primero la llegada, después la salida.';
  if(!Number.isInteger(g)||g<1||g>capacities[c])return quote.textContent='Capacidad de esta cabaña: hasta '+capacities[c]+' personas. Ajusta los huéspedes o elige otra cabaña.';
  const nights=(Date.parse(z)-Date.parse(a))/86400000;
  if(nights>31)return quote.textContent="Consulta hasta 31 noches por vez. Para estancias más largas, contacta a recepción.";
@@ -118,9 +206,8 @@ async function update(){
  const details=['Cabaña: '+c,'Llegada: '+fmt(a),'Salida: '+fmt(z),'Noches: '+nights,'Huéspedes: '+g,'Total estimado: '+money.format(total)+' MXN'].join('\n');
  verified=details;updateRequestLink()
 }
-arrival.value=today();departure.value=shift(today(),1);
-arrival.onchange=()=>{if(arrival.value){if(departure.value<=arrival.value)departure.value=shift(arrival.value,1);show(arrival.value)}update()};
-for(const field of [cabin,departure,guests,arrival])field.oninput=update;
+arrival.value='';departure.value='';displayRange();
+for(const field of [cabin,guests])field.oninput=update;
 function updateRequestLink(){
  send.hidden=true;send.removeAttribute('href');
  if(!verified)return;

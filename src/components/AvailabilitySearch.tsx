@@ -1,9 +1,13 @@
 import * as React from "react";
+import { format, parseISO } from "date-fns";
+import { es } from "date-fns/locale";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cabins } from "@/lib/cabins";
 import { whatsappLink } from "@/lib/site";
 import { IconCalendar, IconUsers, IconWhatsapp, IconArrow } from "@/components/Icons";
 import {
-  buildStay, fetchAvailability, groupQuotes, combinations, localToday, shiftDay, isDate,
+  buildStay, fetchAvailability, groupQuotes, combinations, localToday, nightCount,
   MAX_GUESTS, MAX_NIGHTS, type CabinQuote, type CabinGroup, type Stay,
 } from "@/lib/publicAvailability";
 import { cn } from "@/lib/utils";
@@ -60,6 +64,8 @@ export function AvailabilitySearch({ variant = "section", className }: { variant
   const [open, setOpen] = React.useState(variant !== "hero");
   const [arrival, setArrival] = React.useState("");
   const [departure, setDeparture] = React.useState("");
+  const [datesOpen, setDatesOpen] = React.useState(false);
+  const [dateHint, setDateHint] = React.useState("");
   const [guests, setGuests] = React.useState("0");
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState("");
@@ -92,6 +98,19 @@ export function AvailabilitySearch({ variant = "section", className }: { variant
     ++requestVersion.current;
     controller.current?.abort();
     setBusy(false); setResult(null); setSelected([]); setError(""); setRequestError("");
+  }
+  function pickDay(day: Date) {
+    const value = format(day, "yyyy-MM-dd");
+    if (value < today) return;
+    // The first tap starts a new stay. The second selects checkout (not another night).
+    if (!arrival || departure || value < arrival) {
+      invalidate(); setArrival(value); setDeparture(""); setDateHint("Ahora selecciona tu fecha de salida."); return;
+    }
+    if (value === arrival) { setDateHint("La salida debe ser posterior a la llegada."); return; }
+    if (nightCount(arrival, value) > MAX_NIGHTS) {
+      setDateHint("Selecciona una salida dentro de los próximos " + MAX_NIGHTS + " días."); return;
+    }
+    invalidate(); setDeparture(value); setDateHint(""); setDatesOpen(false);
   }
   async function search(event: React.FormEvent) {
     event.preventDefault();
@@ -162,13 +181,49 @@ export function AvailabilitySearch({ variant = "section", className }: { variant
       <span className="flex shrink-0 items-center gap-2 text-sm font-semibold text-turquoise"><span className="hidden sm:inline">{open ? "Ocultar buscador" : "Consultar fechas"}</span><span aria-hidden="true" className={cn("text-2xl leading-none transition-transform", open && "rotate-180")}>⌄</span></span>
     </button>
     <div id={uid + "-content"} hidden={!open} className="border-t border-warm-white/15 p-4 md:p-6">
-      <form onSubmit={search} className="grid grid-cols-2 gap-3 lg:grid-cols-[1fr_1fr_0.85fr_auto] lg:items-stretch">
-        <label className={field}><span className="block text-[11px] font-semibold uppercase tracking-wider">Llegada</span><input required type="date" aria-label="Llegada" min={today} max="9999-12-23" value={arrival} onChange={e => { const value=e.target.value; invalidate(); setArrival(value); if (isDate(value) && departure <= value) setDeparture(shiftDay(value,1)); }} className={control}/></label>
-        <label className={field}><span className="block text-[11px] font-semibold uppercase tracking-wider">Salida</span><input required type="date" aria-label="Salida" min={isDate(arrival) ? shiftDay(arrival,1) : shiftDay(today,1)} max="9999-12-24" value={departure} onChange={e => { invalidate(); setDeparture(e.target.value); }} className={control}/></label>
-        <label className={cn(field, "col-span-2 lg:col-span-1")}><span className="block text-[11px] font-semibold uppercase tracking-wider">Huéspedes (opcional)</span><select value={guests} onChange={e => { invalidate(); setGuests(e.target.value); }} className={control}><option value="0">Sin definir</option>{Array.from({ length: MAX_GUESTS }, (_,i) => <option key={i+1} value={i+1}>{i+1} {i ? "personas" : "persona"}</option>)}</select></label>
-        <button className={cn(primary, "col-span-2 lg:col-span-1")} type="submit" disabled={busy}>{busy ? "Consultando…" : "Buscar cabañas"}<IconArrow className="h-4 w-4"/></button>
+      <form onSubmit={search} className="grid grid-cols-1 gap-3 lg:grid-cols-[1.6fr_1fr_auto] lg:items-stretch">
+        <Popover open={datesOpen} onOpenChange={value => { setDatesOpen(value); setDateHint(""); }}>
+          <PopoverTrigger asChild>
+            <button type="button" className={cn(field, "flex w-full items-center justify-between gap-3 text-left hover:bg-white")} aria-label="Elige tus fechas">
+              <span className="min-w-0">
+                <span className="block text-[11px] font-semibold uppercase tracking-wider">Elige tus fechas</span>
+                <span className="mt-1 block break-words text-[15px] font-semibold text-forest-deep">{arrival && departure ? fmt(arrival) + " — " + fmt(departure) : arrival ? fmt(arrival) + " — Elige salida" : "Llegada y salida"}</span>
+                {arrival && departure && <span className="mt-1 block text-xs font-medium text-forest-deep/65">{nightCount(arrival, departure)} {nightCount(arrival, departure) === 1 ? "noche" : "noches"}</span>}
+              </span>
+              <IconCalendar className="h-5 w-5 shrink-0 text-forest-deep"/>
+            </button>
+          </PopoverTrigger>
+          <PopoverContent align="start" sideOffset={8} collisionPadding={12} className="z-[60] w-[calc(100vw-24px)] max-w-[360px] rounded-xl border-turquoise/35 bg-forest p-3 text-warm-white shadow-2xl">
+            <div className="mb-2 flex items-start justify-between gap-2">
+              <div>
+                <p className="text-sm font-semibold">{arrival && !departure ? "Selecciona tu salida" : "Selecciona tu llegada"}</p>
+                <p className="mt-1 text-xs text-muted-foreground">Primer toque: entrada · Segundo toque: salida</p>
+              </div>
+              {arrival && <button type="button" onClick={() => { invalidate(); setArrival(""); setDeparture(""); setDateHint(""); }} className="shrink-0 rounded-md px-2 py-1 text-xs font-semibold text-turquoise underline">Limpiar</button>}
+            </div>
+            <Calendar
+              mode="range"
+              locale={es}
+              showOutsideDays={false}
+              selected={arrival ? { from: parseISO(arrival), to: departure ? parseISO(departure) : undefined } : undefined}
+              defaultMonth={parseISO(arrival || today)}
+              startMonth={parseISO(today)}
+              disabled={{ before: parseISO(today) }}
+              onSelect={(_range, day) => pickDay(day)}
+              className="w-full bg-transparent p-1 [--cell-size:2.1rem] min-[360px]:[--cell-size:2.5rem] [&_[data-range-middle=true]]:bg-forest-soft [&_[data-range-middle=true]]:text-warm-white"
+              classNames={{ root: "w-full", range_middle: "bg-forest-soft rounded-none" }}
+            />
+            <div className="mt-2 grid grid-cols-2 gap-2 border-t border-warm-white/15 pt-3 text-xs">
+              <div><span className="block text-muted-foreground">Llegada</span><span className="block font-semibold text-warm-white">{arrival ? fmt(arrival) : "—"}</span></div>
+              <div><span className="block text-muted-foreground">Salida</span><span className="block font-semibold text-warm-white">{departure ? fmt(departure) : "—"}</span></div>
+            </div>
+            {dateHint && <p role="status" className="mt-2 text-xs text-turquoise">{dateHint}</p>}
+          </PopoverContent>
+        </Popover>
+        <label className={field}><span className="block text-[11px] font-semibold uppercase tracking-wider">Huéspedes (opcional)</span><select value={guests} onChange={e => { invalidate(); setGuests(e.target.value); }} className={control}><option value="0">Sin definir</option>{Array.from({ length: MAX_GUESTS }, (_,i) => <option key={i+1} value={i+1}>{i+1} {i ? "personas" : "persona"}</option>)}</select></label>
+        <button className={primary} type="submit" disabled={busy || !arrival || !departure}>{busy ? "Consultando…" : "Buscar cabañas"}<IconArrow className="h-4 w-4"/></button>
       </form>
-      <p className="mt-3 text-xs text-muted-foreground">Consulta hasta {MAX_NIGHTS} noches. No necesitas elegir primero una cabaña.</p>
+      <p className="mt-3 text-xs text-muted-foreground">Elige primero la entrada y después la salida en el mismo calendario. Hasta {MAX_NIGHTS} noches.</p>
       {error && <div role="alert" className="mt-3 rounded-xl border border-red-400/30 bg-red-950/40 p-3 text-sm text-red-100">{error} <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="font-semibold underline">WhatsApp</a></div>}
       {busy && <p className="mt-4 text-sm text-turquoise" role="status">Verificando disponibilidad y tarifas para toda tu estancia…</p>}
       {result && <div className="mt-6 border-t border-warm-white/15 pt-5">
