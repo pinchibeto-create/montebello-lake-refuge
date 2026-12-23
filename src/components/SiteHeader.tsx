@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 const logo = { url: "/images/logo/cinco-lagos-logo.jpeg" };
-import { SITE, whatsappLink } from "@/lib/site";
-import { IconWhatsapp } from "@/components/Icons";
+import { SITE } from "@/lib/site";
+import { IconCalendar } from "@/components/Icons";
 
 const links = [
   { href: "/#hospedaje", label: "Hospedaje" },
@@ -57,16 +57,15 @@ export function SiteHeader() {
         </nav>
 
         <a
-          href={whatsappLink()}
-          target="_blank"
-          rel="noopener noreferrer"
+          href="/#disponibilidad"
           className="inline-flex items-center gap-2 rounded-full bg-turquoise px-4 py-2 text-xs font-semibold uppercase tracking-wider text-primary-foreground transition hover:opacity-90 md:text-sm md:normal-case md:tracking-normal"
         >
-          <IconWhatsapp className="h-4 w-4" />
-          <span className="hidden sm:inline">Consulta disponibilidad</span>
+          <IconCalendar className="h-4 w-4" />
+          <span className="hidden sm:inline">Disponibilidad y precios</span>
           <span className="sm:hidden">Reservar</span>
         </a>
       </div>
     </header>
   );
 }
+
