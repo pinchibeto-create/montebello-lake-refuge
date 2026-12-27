@@ -256,6 +256,10 @@ function MajorAgendaPage() {
                   classNames={{
                     root: "w-full",
                     month: "w-full",
+                    day_button: "text-forest-deep font-semibold",
+                    caption_label: "select-none text-base font-semibold text-forest-deep",
+                    button_previous: "inline-flex h-11 w-11 items-center justify-center rounded-xl border border-forest-deep/15 bg-white text-forest-deep hover:bg-forest-deep/5 aria-disabled:opacity-40",
+                    button_next: "inline-flex h-11 w-11 items-center justify-center rounded-xl border border-forest-deep/15 bg-white text-forest-deep hover:bg-forest-deep/5 aria-disabled:opacity-40",
                     today: "bg-transparent font-bold text-forest-deep",
                     outside: "text-forest-deep/25",
                     disabled: "text-forest-deep/25 opacity-40",
