@@ -133,6 +133,7 @@ function CabinDetail({ cabin, novemberPromotion }: { cabin: Cabin; novemberPromo
             <span className="text-sm font-normal text-muted-foreground"> por noche</span>
           </p>
           <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">{cabin.intro}</p>
+          {cabin.id === "cabanas-pequenas" && <p className="mt-3 text-sm font-semibold text-turquoise">Pequeña 4 · pared de cristal · $1,200 MXN por noche (tarifa fija).</p>}
 
           <ul className="mt-6 grid gap-2 text-sm text-foreground/90 sm:grid-cols-2">
             {cabin.features.map((f) => (
@@ -143,11 +144,12 @@ function CabinDetail({ cabin, novemberPromotion }: { cabin: Cabin; novemberPromo
             ))}
           </ul>
 
+          {(cabin.id === "cabana-cristal" || cabin.id === "cabana-mayor") && <a href={cabin.id === "cabana-cristal" ? "/agenda-cristal" : "/agenda-mayor"} className="mt-8 inline-flex items-center gap-2 rounded-full border border-turquoise px-6 py-3 text-sm font-semibold text-turquoise transition hover:bg-turquoise/10">Ver agenda de disponibilidad <IconArrow className="h-4 w-4"/></a>}
           <a
             href={cabinWhatsappLink(cabin.name)}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-8 inline-flex items-center gap-2 rounded-full bg-turquoise px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+            className="mt-3 mr-2 inline-flex items-center gap-2 rounded-full bg-turquoise px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
           >
             <IconWhatsapp className="h-5 w-5" />
             Consultar disponibilidad
@@ -207,7 +209,7 @@ export function CabinChooser() {
       {novemberPromotion && (
         <aside aria-label="Promoción de noviembre de 2026" className="mb-6 rounded-xl border border-turquoise/40 bg-forest px-5 py-5">
           <p className="text-base font-semibold text-turquoise">Precios especiales de noviembre 2026 · del 1 al 30</p>
-          <p className="mt-2 text-sm text-foreground/90">Cabañas Pequeñas $750 · Cristal $1,200 · Grande $1,500 · Mayor $1,500 MXN por noche.</p>
+          <p className="mt-2 text-sm text-foreground/90">Cabañas Pequeñas (1, 2, 3 y 5) $750 · Pequeña 4 $1,200 · Cristal $1,200 · Grande $1,500 · Mayor $1,500 MXN por noche.</p>
           <p className="mt-2 text-xs text-muted-foreground">Tarifas generales sujetas a disponibilidad. Promociones adicionales para parejas elegibles se cotizan por separado. Fuera de noviembre los precios pueden variar.</p>
         </aside>
       )}
