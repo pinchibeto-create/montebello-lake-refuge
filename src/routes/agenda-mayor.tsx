@@ -52,7 +52,7 @@ function rangeHasBusyNight(from: Date, to: Date, busy: BusyRange[]) {
 }
 
 function fmt(date: Date) {
-  return format(date, "d 'de' MMMM", { locale: es });
+  return format(date, "d 'de' MMMM 'de' yyyy", { locale: es });
 }
 
 function MajorAgendaPage() {
@@ -149,7 +149,7 @@ function MajorAgendaPage() {
   const selectedMessage =
     verifiedStay && arrival && departure
       ? `Hola, vi en la agenda de Cinco Lagos que la Cabaña Mayor aparece disponible del ${fmt(arrival)} al ${fmt(departure)}. Quisiera consultar la reservación para mi grupo.`
-      : "Hola, estoy consultando la agenda de la Cabaña Mayor de Cinco Lagos y quisiera información para reservarla para 2 personas.";
+      : "Hola, estoy consultando la agenda de la Cabaña Mayor de Cinco Lagos y quisiera información para reservarla para mi grupo.";
 
   const featured = majorCabinPhotos.slice(1, 5);
 
@@ -219,7 +219,7 @@ function MajorAgendaPage() {
                   type="button"
                   onClick={() => {
                     const current = startOfMonth(new Date());
-                    if (key(current) !== key(month)) { setLoading(true); setCovered(null); setMonth(current); }
+                    setLoading(true); setCovered(null); setMonth(current);
                     setArrival(undefined);
                     setDeparture(undefined);
                     setNotice("Toca una fecha disponible para elegir tu llegada.");
