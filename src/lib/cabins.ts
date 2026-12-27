@@ -67,8 +67,8 @@ export const cabins: Cabin[] = [
     priceFrom: "$1,300",
     novemberPrice: "$1,500",
     intro:
-      "Destaca por su terraza con una hermosa vista directa al lago. Al entrar hay un espacio interior compacto y optimizado con sofá cama y frigobar; desde ahí se accede a dos habitaciones y a las escaleras que llevan al tapanco con espacios adicionales para dormir.",
-    features: ["Hasta 8 personas", "Terraza con vista directa al lago", "2 habitaciones", "Sofá cama", "Frigobar", "Tapanco con espacios para dormir", "Baño privado"],
+      "Ahora cuenta con paredes de cristal y una terraza con una hermosa vista directa al lago. Al entrar hay un espacio interior compacto y optimizado con sofá cama y frigobar; desde ahí se accede a dos habitaciones y a las escaleras que llevan al tapanco con espacios adicionales para dormir.",
+    features: ["Hasta 8 personas", "Paredes de cristal", "Terraza con vista directa al lago", "2 habitaciones", "Sofá cama", "Frigobar", "Tapanco con espacios para dormir", "Baño privado"],
     hero: majorCabinPhotos[0]!,
     gallery: majorCabinPhotos.slice(1),
   },
